@@ -1,0 +1,466 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mental Health Continuum Slider</title>
+<style>
+  :root{
+    --ink:#1b1f3b; --muted:#4a4f78; --line:#cfd4ea; --soft:#f1f3fb; --blue:#1f56a8; --teal:#12a594; --amber:#f5a524; --rust:#b3401a;
+    --z0:#cfe0f3; --z1:#d3dcd6; --z2:#fdeccd; --z3:#f7d6c4;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:70;background:#fff;}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f6f7fc;line-height:1.45;padding-bottom:60px;}
+  .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+
+  /* sticky header with continuum */
+  .sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:rgba(255,255,255,.97);border-bottom:2.5px solid var(--ink);padding:8px 0 10px;}
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .hud-title{font-weight:800;font-size:1rem;}
+  .hud-right{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:.75rem;font-weight:700;color:var(--muted);}
+  .zdots{display:flex;gap:5px;align-items:center;}
+  .zd{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#fff;}
+  .zd.on{background:var(--teal);}
+  .score{background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem;}
+
+  .track-wrap{position:relative;padding:0 14px;touch-action:none;}
+  .track{position:relative;height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;outline:none;border-radius:22px;}
+  .track:focus-visible{box-shadow:0 0 0 3px var(--blue);}
+  .dot{flex:1 1 0;min-width:0;max-width:16px;aspect-ratio:1;border-radius:50%;box-shadow:inset -2px -2px 3px rgba(0,0,0,.18), inset 2px 2px 3px rgba(255,255,255,.35);}
+  .handle{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid var(--ink);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;}
+  .handle::after{content:"";position:absolute;left:50%;top:-12px;margin-left:-7px;border:7px solid transparent;border-top:9px solid var(--ink);border-bottom:0;}
+  .zones{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:2px 14px 0;font-size:.74rem;font-weight:800;text-align:center;}
+  .zones div{padding:3px 2px;border-top:4px solid;}
+  .zones .a{border-color:#4fb3e0;color:#175b86;} .zones .b{border-color:#79b658;color:#3d6a22;} .zones .c{border-color:#f2a900;color:#8a5a00;} .zones .d{border-color:#c4521b;color:#8c3410;}
+  .zones div.cur{background:var(--soft);}
+
+  .hero{padding:22px 0 8px;}
+  .tag{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff;padding:3px 9px;border-radius:3px;margin-bottom:8px;}
+  h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.05;margin:0 0 8px;letter-spacing:-.5px;}
+  h1 .g{color:var(--blue);} h1 .o{color:#d9760f;}
+  .hero p{margin:0;color:var(--muted);max-width:66ch;}
+  .hint{margin-top:10px;font-weight:700;color:var(--blue);font-size:.9rem;}
+
+  section.panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:18px 20px;margin:16px 0;}
+  section.panel h2{margin:0 0 2px;font-size:1.2rem;}
+  .sub{color:var(--muted);margin:0 0 12px;font-size:.92rem;}
+
+  /* zone card */
+  .zonecard{border-radius:14px;padding:16px 18px;border:2.5px solid var(--ink);transition:background .25s;}
+  .zonecard h2{font-size:1.5rem;margin:0 0 2px;}
+  .zonecard .tl{font-weight:700;margin:0 0 8px;}
+  .zonecard ul{margin:0 0 10px;padding-left:20px;}
+  .zonecard li{margin-bottom:3px;}
+  .helps{background:rgba(255,255,255,.7);border-radius:10px;padding:9px 12px;font-size:.93rem;}
+  .blend{font-size:.78rem;color:var(--muted);margin-top:8px;}
+
+  /* function */
+  .toggle{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:700;font-size:.92rem;}
+  .sw{position:relative;width:52px;height:28px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;cursor:pointer;flex:none;padding:0;}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:var(--ink);transition:left .2s;}
+  .sw[aria-checked="true"]{background:var(--teal);}
+  .sw[aria-checked="true"]::after{left:26px;background:#fff;}
+  .rows{display:grid;gap:9px;}
+  .row{display:grid;grid-template-columns:190px 1fr 140px;gap:10px;align-items:center;}
+  .row .lb{font-weight:700;font-size:.9rem;}
+  .bar{position:relative;height:18px;border-radius:9px;border:2px solid var(--ink);background:#eef0f9;overflow:hidden;}
+  .bar .fill{height:100%;transition:width .15s,background .15s;}
+  .bar .base{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);opacity:.75;}
+  .row .wd{font-size:.82rem;font-weight:700;}
+  .overall{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);}
+  .overall .row .lb{font-size:1rem;}
+  .note{font-size:.78rem;color:var(--muted);margin-top:8px;}
+
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px;}
+  .day{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;font-size:.86rem;}
+  .day b{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;color:var(--muted);}
+
+  /* events */
+  .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .evcol h3{margin:0 0 6px;font-size:.92rem;}
+  .ev{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font-family:inherit;font-size:.9rem;text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;margin-bottom:7px;}
+  .ev:hover{background:var(--soft);}
+  .ev .dl{font-weight:800;font-size:.8rem;white-space:nowrap;}
+  .ev.up .dl{color:#a8410f;} .ev.dn .dl{color:#0b7566;}
+  .evfb{margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1.5px solid var(--line);font-size:.9rem;min-height:3em;}
+  .btn{font-family:inherit;font-weight:800;font-size:.92rem;background:var(--ink);color:#fff;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;}
+  .btn:hover:not(:disabled){background:var(--blue);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink);}
+
+  /* scenario */
+  .lock{padding:14px;border:2.5px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;}
+  .mission{border:2.5px dashed var(--teal);background:#e6f7f4;border-radius:12px;padding:14px 16px;}
+  .mt{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0b7566;}
+  .scq{font-size:1.05rem;font-weight:700;margin:4px 0 10px;}
+  .fb{margin-top:10px;font-size:.92rem;display:none;padding:10px 12px;background:#fff;border-radius:10px;border:1.5px solid var(--line);}
+  .fb.show{display:block;}
+  .summary{text-align:center;padding:14px 6px;}
+  .big{font-size:3rem;font-weight:800;color:var(--blue);line-height:1;}
+  .badge{font-size:1.6rem;font-weight:800;color:#d9760f;margin:6px 0 2px;}
+  .exit{margin:14px auto 0;max-width:560px;border:2.5px solid var(--teal);background:#e6f7f4;border-radius:12px;padding:12px 14px;text-align:left;}
+  .hidden{display:none !important;}
+  .footer{font-size:.76rem;color:var(--muted);margin-top:14px;}
+
+  @media (max-width:760px){
+    .row{grid-template-columns:1fr;gap:3px;}
+    .days{grid-template-columns:1fr 1fr;}
+    .evgrid{grid-template-columns:1fr;}
+    .zones{font-size:.62rem;}
+  }
+  @media (prefers-reduced-motion:reduce){.bar .fill,.sw::after,.zonecard{transition:none;}}
+</style>
+
+<div class="sticky">
+  <div class="wrap">
+    <div class="hud">
+      <div class="hud-title">Mental Health Continuum</div>
+      <div class="hud-right">
+        <span>Zones explored <span class="zdots" id="zdots"><i class="zd"></i><i class="zd"></i><i class="zd"></i><i class="zd"></i></span></span>
+        <span class="score"><span id="score">0</span> pts</span>
+      </div>
+    </div>
+    <div class="track-wrap">
+      <div class="track" id="track" tabindex="0" role="slider" aria-label="Position on the mental health continuum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" aria-valuetext="Flourishing">
+        <div class="handle" id="handle"></div>
+      </div>
+    </div>
+    <div class="zones" id="zones"><div class="a">Flourishing</div><div class="b">Going OK</div><div class="c">Struggling</div><div class="d">Severely impacting everyday activities</div></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="tag">Year 9 PDHPE · Mental health and wellbeing</span>
+    <h1>Where are we on the <span class="g">continuum</span>, and how does it affect <span class="o">daily life</span>?</h1>
+    <p>Mental health is not a switch between "fine" and "not fine". It sits on a continuum, and we can all move back and forth along it. Drag the bar above to explore each zone and see how it can affect our ability to function.</p>
+    <div class="hint">Drag the bar (or tap it, or use the arrow keys). Visit all four zones to unlock the scenario challenge.</div>
+  </div>
+
+  <section class="panel" style="padding:14px;">
+    <div class="zonecard" id="zcard"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Impact on ability to function</h2>
+    <p class="sub">As the continuum moves towards the right, it gets harder to take part in everyday life. Notice that it changes gradually, not all at once.</p>
+    <div class="toggle"><button class="sw" id="sup" role="switch" aria-checked="false" aria-labelledby="supLb"></button><span id="supLb">Switch on supports (trusted adult, routines, connection, school adjustments)</span></div>
+    <div class="rows" id="rows"></div>
+    <div class="overall"><div class="row"><div class="lb">Overall capacity to take part in life</div><div class="bar"><div class="fill" id="ovFill"></div><div class="base" id="ovBase" style="display:none"></div></div><div class="wd" id="ovWd"></div></div></div>
+    <p class="note" id="supNote">The black tick on each bar shows where it would be without supports. Illustrative only: everyone is different, and this is not a measurement tool.</p>
+    <h3 style="margin:16px 0 4px;font-size:1rem;">A day in this zone</h3>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="panel">
+    <h2>What moves us along the continuum?</h2>
+    <p class="sub">Tap an event and watch the bar move. The same event can affect different people differently, depending on individual differences, life experiences, stressors and support systems.</p>
+    <div class="evgrid">
+      <div class="evcol"><h3>Can move us towards Struggling</h3><div id="evUp"></div></div>
+      <div class="evcol"><h3>Can move us towards Flourishing</h3><div id="evDn"></div></div>
+    </div>
+    <div class="evfb" id="evfb" aria-live="polite">Pick an event to see what happens.</div>
+    <p style="margin:10px 0 0;"><button class="btn alt" id="evReset">Reset to Going OK</button></p>
+  </section>
+
+  <section class="panel" id="scen">
+    <h2>Scenario challenge</h2>
+    <div class="lock" id="lockMsg">Explore all four zones to unlock this challenge. (<span id="left">4</span> to go)</div>
+    <div class="mission hidden" id="mis">
+      <div class="mt" id="mTag"></div>
+      <div class="scq" id="mQ"></div>
+      <p class="sub" style="margin:0 0 10px;">Use the bar at the top of the page to place this person, then lock in your answer. You cannot diagnose from a short description, so think about how they are functioning right now.</p>
+      <button class="btn" id="lockBtn">Lock in this position</button>
+      <div class="fb" id="mFb" aria-live="polite"></div>
+      <p style="margin:10px 0 0;"><button class="btn alt hidden" id="nextBtn">Next scenario</button></p>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="sum">
+    <div class="summary">
+      <span class="tag">Challenge complete</span>
+      <div class="big" id="fin"></div>
+      <div class="badge" id="badge"></div>
+      <div id="badgeSub"></div>
+      <div class="exit"><b>Exit ticket:</b> One thing I can do to notice when a friend may be moving towards Struggling is ______________________, and one person I could talk to is ______________________.</div>
+      <p style="margin-top:14px;"><button class="btn alt" onclick="location.reload()">Play again</button></p>
+    </div>
+  </section>
+
+  <p class="footer">Based on the Be You Mental Health Continuum (Be You, Beyond Blue, Early Childhood Australia and headspace). Day-in-the-life descriptions and function bars are classroom illustrations, not clinical measures. It is not our role to diagnose, but we can notice changes and reach out. If you or a friend need support, talk to the school counsellor or a trusted adult, call Kids Helpline on 1800 55 1800 or headspace on 1800 650 890. In an emergency call 000. Nothing you do here is saved or sent anywhere.</p>
+</div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+var score = 0;
+function addScore(n){ score += n; $("score").textContent = score; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* ----- colours ----- */
+var STOPS = [[0,[91,184,229]],[0.2,[63,184,165]],[0.4,[124,186,90]],[0.55,[212,196,49]],[0.7,[242,169,0]],[0.85,[224,120,26]],[1,[179,64,26]]];
+function lerpColor(t){
+  t = clamp(t,0,1);
+  for (var i=0;i<STOPS.length-1;i++){
+    if (t <= STOPS[i+1][0]){
+      var a=STOPS[i], b=STOPS[i+1], u=(t-a[0])/(b[0]-a[0]);
+      return "rgb("+Math.round(a[1][0]+(b[1][0]-a[1][0])*u)+","+Math.round(a[1][1]+(b[1][1]-a[1][1])*u)+","+Math.round(a[1][2]+(b[1][2]-a[1][2])*u)+")";
+    }
+  }
+  return "rgb(179,64,26)";
+}
+(function dots(){
+  var tr = $("track"), n = 36, html = "";
+  for (var i=0;i<n;i++){ html += '<span class="dot" style="background:'+lerpColor(i/(n-1))+'"></span>'; }
+  tr.insertAdjacentHTML("afterbegin", html);
+})();
+
+/* ----- zone content (zone text adapted from the Be You Mental Health Continuum) ----- */
+var ZONES = [
+  { name:"Flourishing", bg:"var(--z0)", tl:"Feeling good and functioning well.",
+    pts:["feel good and function well","have safe, supportive relationships with others","have the capacity to meaningfully participate in all aspects of their life"],
+    help:"<b>Keep it going:</b> look after the habits that protect wellbeing, like sleep, movement, time with friends and doing things you enjoy. Notice and look out for mates." },
+  { name:"Going OK", bg:"var(--z1)", tl:"Functioning well, especially when the environment is supportive.",
+    pts:["function appropriately when their environment supports them to do so","do not experience frequent or significant feelings of distress"],
+    help:"<b>Stay connected:</b> life challenges and stress can start to move people this way. Check in with yourself and others, keep routines going and ask for help early if things start to slip." },
+  { name:"Struggling", bg:"var(--z2)", tl:"More obvious, but time-limited, periods of feeling distressed.",
+    pts:["feelings of distress are more obvious, but tend to come in time-limited periods","everyday things such as sleep, schoolwork or friendships may be harder some days"],
+    help:"<b>Support makes a difference:</b> monitoring and providing support in this range can lead to more positive mental health and wellbeing outcomes. Talk to a trusted adult or mate, and look at sleep, movement and connection." },
+  { name:"Severely impacting everyday activities", bg:"var(--z3)", tl:"Distressing thoughts, feelings and behaviours that severely affect activities.",
+    pts:["thoughts, feelings and behaviours are distressing and severely impact everyday activities","tailored support may be needed","young people may need adults to help them move out of this zone, because they may not yet have the learnt regulation skills to do it alone"],
+    help:"<b>Reach out:</b> tell a trusted adult, the school counsellor or a GP. Kids Helpline 1800 55 1800, headspace 1800 650 890. In an emergency call 000. Asking for help is a strength." }
+];
+
+var DOMAINS = [
+  { n:"Learning and school", s:88, k:1.25 },
+  { n:"Friendships and relationships", s:86, k:1.1 },
+  { n:"Sleep and energy", s:92, k:0.9 },
+  { n:"Daily routines and self-care", s:90, k:1.4 },
+  { n:"Enjoying activities and hobbies", s:94, k:0.95 },
+  { n:"Coping with setbacks", s:90, k:1.05 }
+];
+var DAYS = [
+  { t:"Morning", x:[
+    "Wakes up rested and ready. Breakfast, shower, out the door on time.",
+    "Wakes up a bit slow some days, but a routine gets things moving.",
+    "Hard to get out of bed. Getting ready takes real effort, but school mostly happens.",
+    "Getting up and ready feels overwhelming. Missing school becomes much more likely without extra support."] },
+  { t:"At school", x:[
+    "Focused, joins in, tries new challenges and takes feedback in stride.",
+    "Keeps up with work. A tough day is manageable when teachers and mates are supportive.",
+    "Concentration drifts. Homework piles up and small things feel big. Some days are better than others.",
+    "Concentrating and attending are very hard. Learning is badly disrupted without tailored support."] },
+  { t:"With friends", x:[
+    "Easy to connect, laugh and rely on mates. Feels like belonging.",
+    "Still enjoys friends. Occasional worries come up, but they pass.",
+    "Pulls back sometimes, cancels plans or feels on edge around others.",
+    "Withdraws from most people and can feel alone even when others are around."] },
+  { t:"Evening", x:[
+    "Time for hobbies, family and relaxing. Falls asleep easily.",
+    "Winds down well. Maybe some restless nights in busy weeks.",
+    "Mind races or feels flat. Sleep and appetite can change. Hard to switch off.",
+    "Evenings feel heavy. Routines like eating, sleeping and self-care are disrupted."] }
+];
+var EVENTS_UP = [
+  { t:"Assessment week pressure", d:10 }, { t:"Falling out with a close friend", d:12 },
+  { t:"A week of poor sleep", d:10 }, { t:"Changing schools", d:8 }, { t:"Feeling left out online", d:10 }
+];
+var EVENTS_DN = [
+  { t:"Joining a team or club", d:-10 }, { t:"Regular movement", d:-8 },
+  { t:"Talking to a trusted adult", d:-12 }, { t:"A good sleep routine", d:-10 },
+  { t:"A mate asks \"R U OK?\" and listens", d:-12 }, { t:"Time outdoors in nature", d:-6 }
+];
+
+/* ----- state ----- */
+var P = 20, visited = [false,false,false,false], supports = false, unlocked = false;
+function zoneOf(p){ return p < 25 ? 0 : p < 50 ? 1 : p < 75 ? 2 : 3; }
+function wordFor(v){ return v >= 80 ? "Going well" : v >= 60 ? "Mostly OK" : v >= 40 ? "Hard some days" : v >= 20 ? "Very hard" : "Needs extra support"; }
+function funcVal(d, p, sup){
+  var f = 100 - (4 + d.s * Math.pow(p/100, d.k));
+  f = clamp(f, 3, 98);
+  if (sup) f = f + (100 - f) * (0.45 - 0.25*(p/100));
+  return clamp(f, 3, 98);
+}
+
+/* build static bits */
+(function build(){
+  var rows = "";
+  DOMAINS.forEach(function(d,i){
+    rows += '<div class="row"><div class="lb">'+d.n+'</div><div class="bar"><div class="fill" id="f'+i+'"></div><div class="base" id="b'+i+'" style="display:none"></div></div><div class="wd" id="w'+i+'"></div></div>';
+  });
+  $("rows").innerHTML = rows;
+  var days = "";
+  DAYS.forEach(function(d,i){ days += '<div class="day"><b>'+d.t+'</b><span id="day'+i+'"></span></div>'; });
+  $("days").innerHTML = days;
+  var up = "", dn = "";
+  EVENTS_UP.forEach(function(e,i){ up += '<button class="ev up" data-i="'+i+'" data-k="u"><span>'+e.t+'</span><span class="dl">&rarr; +'+e.d+'</span></button>'; });
+  EVENTS_DN.forEach(function(e,i){ dn += '<button class="ev dn" data-i="'+i+'" data-k="d"><span>'+e.t+'</span><span class="dl">&larr; '+e.d+'</span></button>'; });
+  $("evUp").innerHTML = up; $("evDn").innerHTML = dn;
+})();
+
+function render(){
+  var z = zoneOf(P), Z = ZONES[z];
+  $("handle").style.left = P + "%";
+  var tr = $("track");
+  tr.setAttribute("aria-valuenow", Math.round(P));
+  tr.setAttribute("aria-valuetext", Z.name);
+  Array.prototype.forEach.call($("zones").children, function(el,i){ el.className = el.className.replace(" cur","") + (i===z ? " cur" : ""); });
+
+  var c = $("zcard");
+  c.style.background = Z.bg;
+  c.innerHTML = "<h2>"+Z.name+"</h2><p class='tl'>"+Z.tl+"</p><p style='margin:0 0 4px;font-weight:700;'>People in this zone:</p><ul>"+Z.pts.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ul><div class='helps'>"+Z.help+"</div><div class='blend'>The zones blend into each other. There are no hard lines, and people move back and forth.</div>";
+
+  var tot = 0;
+  DOMAINS.forEach(function(d,i){
+    var base = funcVal(d,P,false), v = supports ? funcVal(d,P,true) : base;
+    tot += v;
+    var fl = $("f"+i); fl.style.width = v + "%"; fl.style.background = lerpColor(1 - v/100);
+    var bs = $("b"+i);
+    if (supports){ bs.style.display = "block"; bs.style.left = "calc(" + base + "% - 1px)"; } else { bs.style.display = "none"; }
+    $("w"+i).textContent = wordFor(v);
+  });
+  var ov = tot / DOMAINS.length;
+  $("ovFill").style.width = ov + "%"; $("ovFill").style.background = lerpColor(1 - ov/100);
+  $("ovWd").textContent = wordFor(ov);
+  var ob = $("ovBase");
+  if (supports){
+    var bt = 0; DOMAINS.forEach(function(d){ bt += funcVal(d,P,false); });
+    ob.style.display = "block"; ob.style.left = "calc(" + (bt/DOMAINS.length) + "% - 1px)";
+  } else { ob.style.display = "none"; }
+  DAYS.forEach(function(d,i){ $("day"+i).textContent = d.x[z]; });
+
+  if (!visited[z]){
+    visited[z] = true;
+    var dots = $("zdots").children; dots[z].className = "zd on";
+    var left = visited.filter(function(v){return !v;}).length;
+    $("left").textContent = left;
+    if (left === 0 && !unlocked){ unlocked = true; unlockScen(); }
+  }
+}
+function setP(v){ P = clamp(v,0,100); render(); }
+
+/* ----- slider interaction ----- */
+(function slider(){
+  var tr = $("track"), dragging = false;
+  function fromEvent(e){
+    var r = tr.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width;
+    setP(clamp(x,0,1)*100);
+  }
+  tr.addEventListener("pointerdown", function(e){ dragging = true; try{ tr.setPointerCapture(e.pointerId); }catch(err){} fromEvent(e); });
+  tr.addEventListener("pointermove", function(e){ if (dragging) fromEvent(e); });
+  tr.addEventListener("pointerup", function(){ dragging = false; });
+  tr.addEventListener("pointercancel", function(){ dragging = false; });
+  tr.addEventListener("keydown", function(e){
+    var k = e.key, step = e.shiftKey ? 10 : 3, handled = true;
+    if (k === "ArrowRight" || k === "ArrowUp") setP(P + step);
+    else if (k === "ArrowLeft" || k === "ArrowDown") setP(P - step);
+    else if (k === "PageUp") setP(P + 10);
+    else if (k === "PageDown") setP(P - 10);
+    else if (k === "Home") setP(0);
+    else if (k === "End") setP(100);
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+})();
+
+/* tween */
+var tweenId = null;
+function tweenTo(target){
+  target = clamp(target,0,100);
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce){ setP(target); return; }
+  var from = P, t0 = null, dur = 650;
+  if (tweenId) cancelAnimationFrame(tweenId);
+  function step(ts){
+    if (t0 === null) t0 = ts;
+    var u = clamp((ts - t0)/dur, 0, 1), e = u<0.5 ? 2*u*u : 1 - Math.pow(-2*u+2,2)/2;
+    setP(from + (target - from)*e);
+    if (u < 1) tweenId = requestAnimationFrame(step);
+  }
+  tweenId = requestAnimationFrame(step);
+}
+
+/* supports toggle */
+$("sup").addEventListener("click", function(){
+  supports = !supports;
+  this.setAttribute("aria-checked", supports ? "true" : "false");
+  $("supNote").textContent = supports
+    ? "With supports on, every bar rises. The black tick shows where it would be without them. Supports help most in the middle zones, and in the last zone tailored help from adults and professionals is needed."
+    : "The black tick on each bar shows where it would be without supports. Illustrative only: everyone is different, and this is not a measurement tool.";
+  render();
+});
+
+/* events */
+function onEvent(e){
+  var b = e.currentTarget, list = b.dataset.k === "u" ? EVENTS_UP : EVENTS_DN, ev = list[parseInt(b.dataset.i,10)];
+  var before = zoneOf(P);
+  tweenTo(P + ev.d);
+  var after = zoneOf(clamp(P + ev.d,0,100));
+  var msg = "<b>" + ev.t + "</b>: " + (ev.d > 0 ? "can move a person towards Struggling." : "can help move a person towards Flourishing.");
+  if (after !== before) msg += " Here that shifts from <b>" + ZONES[before].name + "</b> to <b>" + ZONES[after].name + "</b>.";
+  msg += " The same event can affect people differently.";
+  $("evfb").innerHTML = msg;
+}
+Array.prototype.forEach.call(document.querySelectorAll(".ev"), function(b){ b.addEventListener("click", onEvent); });
+$("evReset").addEventListener("click", function(){ tweenTo(35); $("evfb").textContent = "Back to Going OK. Pick another event."; });
+
+/* ----- scenarios ----- */
+var SCEN = [
+  { t:"Sam sleeps well, loves footy training, has good mates and copes with a tough maths test with a bit of stress that passes.", z:0,
+    e:"Flourishing: Sam feels good, functions well and takes part in all parts of life, with supportive relationships." },
+  { t:"Priya has had a busy fortnight of assessments and is sleeping a little less, but she still gets to school, sees her friends and bounces back on the weekend.", z:1,
+    e:"Going OK: Priya functions well, especially because her environment supports her, and she does not have frequent or significant distress." },
+  { t:"Jordan has felt flat and worried for a few weeks. He skips lunch with friends, finds it hard to focus on homework and some mornings are tough. Chats with a teacher help on some days.", z:2,
+    e:"Struggling: distress is more obvious, and some everyday things are harder, but there are better days and support is making a difference. This is a time to monitor and offer support." },
+  { t:"Alex has not been able to get to school for most of the month, has stopped talking to friends and says everything feels too much. Everyday supports are not enough on their own.", z:3,
+    e:"Severely impacting everyday activities: distress is affecting most areas of life and tailored support is needed. Young people often need adults to help them move out of this zone. If you are worried about a friend, tell a trusted adult or the school counsellor." }
+];
+var si = 0, answered = false, scenOrder = SCEN.slice().sort(function(){ return Math.random() - 0.5; });
+
+function unlockScen(){
+  $("lockMsg").classList.add("hidden");
+  $("mis").classList.remove("hidden");
+  showScen();
+}
+function showScen(){
+  answered = false;
+  $("mTag").textContent = "Scenario " + (si+1) + " of " + scenOrder.length;
+  $("mQ").textContent = scenOrder[si].t;
+  $("mFb").className = "fb"; $("mFb").innerHTML = "";
+  $("lockBtn").disabled = false;
+  $("nextBtn").className = "btn alt hidden";
+  $("nextBtn").textContent = (si === scenOrder.length-1) ? "See my results" : "Next scenario";
+}
+$("lockBtn").addEventListener("click", function(){
+  if (answered) return;
+  answered = true;
+  var s = scenOrder[si], z = zoneOf(P), diff = Math.abs(z - s.z), pts = diff === 0 ? 10 : diff === 1 ? 5 : 0;
+  addScore(pts);
+  var head = diff === 0 ? "Spot on. " : diff === 1 ? "Close. You chose " + ZONES[z].name + ". " : "Not quite. You chose " + ZONES[z].name + ". ";
+  var fb = $("mFb");
+  fb.className = "fb show";
+  fb.innerHTML = "<b>" + head + "</b>" + s.e + "<br><span style='color:#4a4f78;font-size:.85rem;'>Remember: we cannot diagnose from a short description. What matters is noticing changes in how someone is functioning and offering support.</span>";
+  $("lockBtn").disabled = true;
+  $("nextBtn").className = "btn alt";
+});
+$("nextBtn").addEventListener("click", function(){
+  si++;
+  if (si < scenOrder.length){ showScen(); }
+  else { finish(); }
+});
+function finish(){
+  var max = scenOrder.length * 10, pct = score/max, name, sub;
+  if (pct >= 0.9){ name = "Continuum Expert"; sub = "You can clearly read how functioning changes across the continuum."; }
+  else if (pct >= 0.7){ name = "Wellbeing Spotter"; sub = "Great work noticing changes in how people are functioning."; }
+  else if (pct >= 0.4){ name = "Getting There"; sub = "Solid start. Revisit the day-in-a-zone cards and try again."; }
+  else { name = "Keep Exploring"; sub = "Explore the zones again and compare how daily life changes."; }
+  $("fin").textContent = score + " / " + max;
+  $("badge").textContent = name;
+  $("badgeSub").textContent = sub;
+  $("mis").classList.add("hidden");
+  $("sum").classList.remove("hidden");
+  $("sum").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+render();
+</script>
+
+</body></html>
